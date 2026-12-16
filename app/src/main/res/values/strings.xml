@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Max</string>
+    <string name="attribution_label">Max Voice Assistant</string>
+    <string name="listening_mic_active_label">LISTENING • LIVE MIC</string>
+    <string name="listening_wave_content_description">Real-time microphone audio wave reacting to voice input</string>
+    <string name="wake_word_vosk_ready">HEY MAX • OFFLINE MODEL</string>
+    <string name="wake_word_acoustic_ready">HEY MAX • ACOUSTIC DSP</string>
+    <string name="wake_word_downloading">HEY MAX • SYNCING %1$d%%</string>
+    <string name="qs_tile_label">Max Listening</string>
+    <string name="qs_tile_subtitle_off">Off</string>
+    <string name="qs_tile_subtitle_idle">Hey Max active</string>
+    <string name="qs_tile_subtitle_listening">Listening...</string>
+    <string name="qs_tile_subtitle_thinking">Thinking...</string>
+    <string name="qs_tile_subtitle_speaking">Speaking...</string>
+    <string name="qs_tile_subtitle_permission_needed">Mic permission needed</string>
+    <string name="qs_tile_add_button">Quick Tile</string>
+    <string name="accessibility_service_description">Allows Max voice assistant to tap buttons, scroll, navigate apps hands-free, and display the floating assistant bubble when requested by the user.</string>
+    <string name="screen_share_notification_title">Max Screen Vision Active</string>
+    <string name="screen_share_notification_text">Max can see your screen to help you in real time</string>
+    <string name="notification_listener_label">Max Notification Reader</string>
+    <string name="widget_description">Instant Max AI voice trigger, torch toggle, and live camera vision</string>
+</resources>

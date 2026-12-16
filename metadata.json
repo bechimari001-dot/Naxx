@@ -1,0 +1,6 @@
+{
+  "name": "Max",
+  "description": "Real-time Hinglish voice assistant powered by Gemini Live API with background service and local 'Hey Max' wake-word activation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

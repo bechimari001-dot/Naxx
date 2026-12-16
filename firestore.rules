@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll(['userId', 'category', 'content', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'category', 'content', 'createdAt'])
+        && isValidString(data.userId, 1, 128)
+        && isValidString(data.category, 1, 64)
+        && isValidString(data.content, 1, 2000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['userId', 'commandText', 'summary', 'status', 'resultDetail', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'commandText', 'summary', 'status', 'resultDetail', 'createdAt', 'updatedAt'])
+        && isValidString(data.userId, 1, 128)
+        && isValidString(data.commandText, 1, 1000)
+        && isValidString(data.summary, 1, 500)
+        && data.status in ['PENDING', 'COMPLETED', 'FAILED']
+        && isValidString(data.resultDetail, 0, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['userId', 'merchant', 'amount', 'currency', 'category', 'note', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'merchant', 'amount', 'currency', 'category', 'note', 'createdAt'])
+        && isValidString(data.userId, 1, 128)
+        && isValidString(data.merchant, 1, 200)
+        && data.amount is number && data.amount >= 0 && data.amount <= 10000000
+        && isValidString(data.currency, 1, 12)
+        && isValidString(data.category, 1, 64)
+        && isValidString(data.note, 0, 1000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMacro(data) {
+      return data.keys().hasAll(['userId', 'name', 'description', 'payloadJson', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'name', 'description', 'payloadJson', 'createdAt'])
+        && isValidString(data.userId, 1, 128)
+        && isValidString(data.name, 1, 128)
+        && isValidString(data.description, 0, 500)
+        && isValidString(data.payloadJson, 2, 16000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidDevicePing(data) {
+      return data.keys().hasAll(['userId', 'deviceName', 'message', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'deviceName', 'message', 'createdAt'])
+        && isValidString(data.userId, 1, 128)
+        && isValidString(data.deviceName, 1, 128)
+        && isValidString(data.message, 1, 2000)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId}/memories/{memoryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(memoryId)
+        && request.resource.data.userId == userId
+        && request.resource.data.createdAt <= request.time
+        && isValidMemory(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['category', 'content'])
+        && isValidMemory(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/tasks/{taskId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(taskId)
+        && request.resource.data.userId == userId
+        && request.resource.data.createdAt <= request.time
+        && request.resource.data.updatedAt <= request.time
+        && isValidTask(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.updatedAt <= request.time
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['commandText', 'summary', 'status', 'resultDetail', 'updatedAt'])
+        && isValidTask(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/expenses/{expenseId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(expenseId)
+        && request.resource.data.userId == userId
+        && request.resource.data.createdAt <= request.time
+        && isValidExpense(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['merchant', 'amount', 'currency', 'category', 'note'])
+        && isValidExpense(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/macros/{macroId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(macroId)
+        && request.resource.data.userId == userId
+        && request.resource.data.createdAt <= request.time
+        && isValidMacro(request.resource.data);
+      allow update: if isOwner(userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'description', 'payloadJson'])
+        && isValidMacro(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /users/{userId}/devicePings/{pingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidId(pingId)
+        && request.resource.data.userId == userId
+        && request.resource.data.createdAt <= request.time
+        && isValidDevicePing(request.resource.data);
+      allow update: if false;
+      allow delete: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

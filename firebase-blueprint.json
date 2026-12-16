@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "CloudMemory": {
+      "title": "Cloud Memory",
+      "description": "Synced user preferences, facts, and custom assistant recall items",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "content", "createdAt"]
+    },
+    "CloudTaskRecord": {
+      "title": "Cloud Task Record",
+      "description": "Tracked user commands, task completion status, and results",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "commandText": { "type": "string" },
+        "summary": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "FAILED"] },
+        "resultDetail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "commandText", "summary", "status", "resultDetail", "createdAt", "updatedAt"]
+    },
+    "CloudExpense": {
+      "title": "Cloud Expense",
+      "description": "UPI payment alerts and bill receipt expenses extracted by Max",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "merchant": { "type": "string" },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "category": { "type": "string" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "merchant", "amount", "currency", "category", "note", "createdAt"]
+    },
+    "CloudMacro": {
+      "title": "Cloud Macro",
+      "description": "Power multi-action macros and recorded app tap/swipe steps",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "payloadJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "description", "payloadJson", "createdAt"]
+    },
+    "CloudDevicePing": {
+      "title": "Cloud Device Ping",
+      "description": "Cross-device sync note or remote action relay",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "deviceName", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/memories/{memoryId}",
+        "schema": { "$ref": "#/entities/CloudMemory" },
+        "description": "Private user memories synced across devices"
+      },
+      {
+        "path": "/users/{userId}/tasks/{taskId}",
+        "schema": { "$ref": "#/entities/CloudTaskRecord" },
+        "description": "Private task ledger with PENDING/COMPLETED/FAILED lifecycle"
+      },
+      {
+        "path": "/users/{userId}/expenses/{expenseId}",
+        "schema": { "$ref": "#/entities/CloudExpense" },
+        "description": "Private UPI and receipt expense ledger"
+      },
+      {
+        "path": "/users/{userId}/macros/{macroId}",
+        "schema": { "$ref": "#/entities/CloudMacro" },
+        "description": "Private power macros and app tap recipes"
+      },
+      {
+        "path": "/users/{userId}/devicePings/{pingId}",
+        "schema": { "$ref": "#/entities/CloudDevicePing" },
+        "description": "Cross-device sync notes and alerts"
+      }
+    ]
+  }
+}
